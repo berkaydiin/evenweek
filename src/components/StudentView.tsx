@@ -3,7 +3,8 @@ import { addDays, weekStart } from '../engine/dates';
 import { assessmentsFor, overloadThreshold, weeklyLoad } from '../engine/load';
 import { dataRange, weeksBetween } from '../engine/metrics';
 import type { Dataset } from '../engine/types';
-import { TYPE_LABEL, dayLabel, loadBand, pct, weekLabel } from '../lib/format';
+import { TYPE_LABEL, dayLabel, pct, weekLabel } from '../lib/format';
+import { heatColor } from '../lib/heat';
 import { groupCalendar } from '../lib/ics';
 import { download } from '../lib/store';
 
@@ -39,16 +40,17 @@ export default function StudentView({ data }: { data: Dataset }) {
         {weeks.map((w) => {
           const value = weekly.get(w) ?? 0;
           const share = value / limit;
+          const heat = heatColor(share);
           const items = mine.filter((a) => a.date >= w && a.date <= addDays(w, 6));
           return (
             <section key={w} className="panel week">
               <div className="week-head">
                 <h3>{weekLabel(w)}</h3>
-                <span className={`pill band-${loadBand(share)}`}>{value > 0 ? `${pct(value, limit)}% of the limit` : 'Free week'}</span>
+                <span className="pill" style={{ background: heat.bg, color: heat.fg }}>{value > 0 ? `${pct(value, limit)}% of the limit` : 'Free week'}</span>
               </div>
               <div className="meter" aria-hidden>
-                <i className={`band-${loadBand(share)}`} style={{ width: `${Math.min(100, share * 100)}%` }} />
-                <b style={{ left: '100%' }} />
+                <i style={{ width: `${Math.min(100, (share / 1.5) * 100)}%`, background: heat.bg }} />
+                <b style={{ left: `${100 / 1.5}%` }} />
               </div>
               <ul className="list">
                 {items.map((a) => (

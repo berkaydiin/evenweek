@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { addDays, weekStart } from '../engine/dates';
-import { overloadThreshold } from '../engine/load';
+import { overloadThreshold, weeklyLoad } from '../engine/load';
 import { dataRange, weeksBetween } from '../engine/metrics';
 import { rankDates, scoreDate, type Candidate } from '../engine/suggest';
 import type { Assessment, AssessmentType, Dataset } from '../engine/types';
-import { TYPE_LABEL, dayLabel, pct } from '../lib/format';
+import { TYPE_LABEL, dayLabel, pct, weekLabel } from '../lib/format';
+import { heatColor } from '../lib/heat';
 import Heatmap from './Heatmap';
 import SummaryBar from './SummaryBar';
 import WeekAgenda from './WeekAgenda';
@@ -15,6 +16,16 @@ interface Props {
 }
 
 const RANK = ['Best date', 'Second choice', 'Third choice'];
+
+function Meter({ share }: { share: number }) {
+  const { bg } = heatColor(share);
+  return (
+    <span className="meter" aria-hidden>
+      <i style={{ width: `${Math.min(100, (share / 1.5) * 100)}%`, background: bg }} />
+      <b style={{ left: `${100 / 1.5}%` }} />
+    </span>
+  );
+}
 
 export default function PlanView({ data, onSchedule }: Props) {
   const range = dataRange(data);
@@ -65,29 +76,39 @@ export default function PlanView({ data, onSchedule }: Props) {
     setSelected(null);
   }
 
+  const worst = weeks
+    .map((w) => ({ w, n: data.groups.reduce((n, g) => n + ((weeklyLoad(g, data.assessments, data.settings).get(w) ?? 0) > limit + 1e-9 ? g.size : 0), 0) }))
+    .sort((a, b) => b.n - a.n)[0];
+  const total = data.groups.reduce((n, g) => n + g.size, 0);
+
   const mine = myDate && ranked ? scoreDate(data, draft, myDate) : null;
   const myRank = mine && ranked ? ranked.findIndex((c) => c.date === myDate) + 1 : 0;
   const top = ranked?.slice(0, 3) ?? [];
 
   return (
+    <>
+    <section className="hero">
+          <p className="eyebrow">This term at a glance</p>
+          <h1>
+            {worst && worst.n > 0 ? (
+              <>The week of {weekLabel(worst.w)} puts <em>{worst.n} of {total}</em> students over the limit.</>
+            ) : (
+              <>Every student stays under the weekly limit.</>
+            )}
+          </h1>
+          <SummaryBar data={data} weeks={weeks} preview={preview} />
+        </section>
     <div className="plan">
       <div className="plan-main">
-        <SummaryBar data={data} weeks={weeks} preview={preview} />
         <div className="panel">
           <div className="panel-head">
             <h2>Weekly load by course combination</h2>
             <p className="muted small">
               Each cell is that week's work as a share of the limit ({data.settings.overloadAtExams} exams' worth). Bars inside show the five school days.
-              {courseId && ' A dot marks students who take the selected course.'}
+              {courseId && ' Rows marked in blue take the selected course.'}
             </p>
           </div>
           <Heatmap data={data} weeks={weeks} preview={preview} courseId={courseId} />
-          <div className="legend" aria-label="Colour key">
-            <span><i className="band-low" /> under 50%</span>
-            <span><i className="band-mid" /> 50–79%</span>
-            <span><i className="band-high" /> 80–100%</span>
-            <span><i className="band-over" /> over the limit</span>
-          </div>
         </div>
         <div className="panel">
           <div className="panel-head">
@@ -152,12 +173,15 @@ export default function PlanView({ data, onSchedule }: Props) {
                 onClick={() => setSelected(c.date)}
                 aria-pressed={selected === c.date}
               >
-                <span className="cand-rank">{RANK[i]}</span>
-                <span className="cand-date">{dayLabel(c.date)}</span>
-                <span className="cand-reason">{c.reason}</span>
-                <span className="cand-facts">
-                  <span>Busiest student's week <b>{pct(c.worstWeekLoad, limit)}%</b></span>
-                  <span>Over the limit <b>{c.studentsInOverloadedWeek}</b> of {c.studentsAffected}</span>
+                <span className="cand-num" aria-hidden>{i + 1}</span>
+                <span className="cand-body">
+                  <span className="cand-rank">{RANK[i]}</span>
+                  <span className="cand-date">{dayLabel(c.date)}</span>
+                  <span className="cand-reason">{c.reason}</span>
+                  <span className="cand-meter">
+                    <span className="cand-meter-label">Busiest student's week <b>{pct(c.worstWeekLoad, limit)}%</b> of the limit</span>
+                    <Meter share={c.worstWeekLoad / limit} />
+                  </span>
                 </span>
               </button>
             ))}
@@ -207,5 +231,6 @@ export default function PlanView({ data, onSchedule }: Props) {
         )}
       </aside>
     </div>
+    </>
   );
 }

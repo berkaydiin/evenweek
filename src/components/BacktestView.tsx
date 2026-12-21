@@ -30,7 +30,7 @@ function WeekChart({ weeks, before, after }: { weeks: IsoDate[]; before: number[
   const max = Math.max(1, ...before, ...after);
   const W = 1100;
   const H = 300;
-  const pad = { l: 40, r: 8, t: 12, b: 40 };
+  const pad = { l: 40, r: 8, t: 28, b: 40 };
   const slot = (W - pad.l - pad.r) / weeks.length;
   const bar = Math.min(40, slot / 4);
   const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / max);
@@ -49,6 +49,8 @@ function WeekChart({ weeks, before, after }: { weeks: IsoDate[]; before: number[
           <g key={w}>
             <rect x={cx - bar - 2} y={y(before[i])} width={bar} height={y(0) - y(before[i])} className="bar-before" rx={3} />
             <rect x={cx + 2} y={y(after[i])} width={bar} height={y(0) - y(after[i])} className="bar-after" rx={3} />
+            {before[i] > 0 && <text x={cx - bar / 2 - 2} y={y(before[i]) - 8} textAnchor="middle" className="tick strong">{before[i]}</text>}
+            {after[i] > 0 && <text x={cx + bar / 2 + 2} y={y(after[i]) - 8} textAnchor="middle" className="tick strong">{after[i]}</text>}
             <text x={cx} y={H - pad.b + 24} textAnchor="middle" className="tick">{weekLabel(w)}</text>
           </g>
         );

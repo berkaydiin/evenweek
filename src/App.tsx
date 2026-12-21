@@ -33,9 +33,14 @@ export default function App() {
       <header className="top">
         <div className="wrap top-inner">
           <div className="brand">
-            <span className="logo" aria-hidden>
-              <i /><i /><i /><i /><i />
-            </span>
+            <svg className="logo" viewBox="0 0 40 40" aria-hidden>
+              <rect width="40" height="40" rx="11" fill="#f4efe4" />
+              <rect x="8" y="22" width="4.5" height="10" rx="2" fill="#e8524c" />
+              <rect x="14.6" y="14" width="4.5" height="18" rx="2" fill="#ffa65e" />
+              <rect x="21.2" y="18" width="4.5" height="14" rx="2" fill="#ffde8c" />
+              <rect x="27.8" y="20" width="4.5" height="12" rx="2" fill="#9fcf9a" />
+              <path d="M7 11.5h26" stroke="#14232e" strokeWidth="2.2" strokeLinecap="round" />
+            </svg>
             <span>
               <span className="brand-name">EvenWeek</span>
               <span className="brand-line">Pick test dates that don't bury anyone</span>
