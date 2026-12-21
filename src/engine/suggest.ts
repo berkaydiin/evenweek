@@ -23,6 +23,8 @@ export interface Candidate {
   peakDayLoad: number;
   /** Students whose week would end up overloaded. */
   studentsInOverloadedWeek: number;
+  /** Students who already have an exam the school day before or after. */
+  studentsWithAdjacentExam: number;
   /** Students who take the course. */
   studentsAffected: number;
   /** One line a teacher can read. */
@@ -51,6 +53,9 @@ export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate
   let peakDayLoad = 0;
   let studentsInOverloadedWeek = 0;
   let studentsAffected = 0;
+  let studentsWithAdjacentExam = 0;
+  const prev = addDays(date, weekday(date) === 1 ? -3 : -1);
+  const next = addDays(date, weekday(date) === 5 ? 3 : 1);
 
   for (const group of groups) {
     studentsAffected += group.size;
@@ -62,6 +67,10 @@ export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate
     if (excess > EPS) studentsInOverloadedWeek += group.size;
 
     for (const day of touchedDays) peakDayLoad = Math.max(peakDayLoad, daily.get(day) ?? 0);
+
+    if (examsOnDay(group, data.assessments, prev) + examsOnDay(group, data.assessments, next) > 0) {
+      studentsWithAdjacentExam += group.size;
+    }
 
     if (draft.type === 'exam' && examsOnDay(group, all, date) > settings.maxExamsPerDay) {
       studentsOverExamLimit += group.size;
@@ -75,6 +84,7 @@ export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate
     overloadCost,
     peakDayLoad,
     studentsInOverloadedWeek,
+    studentsWithAdjacentExam,
     studentsAffected,
     reason: '',
   };
@@ -90,7 +100,11 @@ function explain(c: Candidate, threshold: number, overloadAtExams: number, maxEx
     return `${c.studentsInOverloadedWeek} of ${c.studentsAffected} students would carry more than ${overloadAtExams} exams' worth of work that week.`;
   }
   const pct = Math.round((c.worstWeekLoad / threshold) * 100);
-  return `No student goes over the weekly limit. The busiest student's week is at ${pct}% of it.`;
+  const nearby =
+    c.studentsWithAdjacentExam > 0
+      ? `${c.studentsWithAdjacentExam} students have another exam the day before or after.`
+      : 'Nobody has another exam the day before or after.';
+  return `No student goes over the weekly limit (busiest week ${pct}% of it). ${nearby}`;
 }
 
 /**

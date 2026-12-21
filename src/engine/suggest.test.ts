@@ -45,8 +45,10 @@ describe('suggestDates', () => {
 
   it('avoids back-to-back exam days inside the same week', () => {
     const data = dataset([{ id: '1', courseId: 'phys', type: 'exam', date: '2027-01-13' }]);
-    const [best] = suggestDates(data, { courseId: 'math', type: 'exam', windowStart: '2027-01-14', windowEnd: '2027-01-15' });
+    const [best, second] = suggestDates(data, { courseId: 'math', type: 'exam', windowStart: '2027-01-14', windowEnd: '2027-01-15' });
     expect(best.date).toBe('2027-01-15');
+    expect(second.studentsWithAdjacentExam).toBe(20);
+    expect(second.reason).toMatch(/20 students have another exam the day before or after/);
   });
 
   it('only offers days when the class meets', () => {
@@ -61,5 +63,6 @@ describe('suggestDates', () => {
     expect(top).toHaveLength(3);
     expect(top[0].studentsAffected).toBe(30);
     expect(top[0].reason).toMatch(/No student goes over the weekly limit/);
+    expect(top[0].reason).toMatch(/Nobody has another exam the day before or after/);
   });
 });
