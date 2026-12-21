@@ -15,7 +15,7 @@ export interface Candidate {
   date: IsoDate;
   /** Students who would sit more exams that day than the school allows (hard rule). */
   studentsOverExamLimit: number;
-  /** Highest weekly load any affected student would carry in the weeks this date touches. */
+  /** Highest weekly load any affected student would carry in that week. */
   worstWeekLoad: number;
   /** Sum over students of (weekly load above the limit)², so big overloads cost more. */
   overloadCost: number;
@@ -32,8 +32,8 @@ export interface Candidate {
 const EPS = 1e-9;
 
 /**
- * Scores one date for the draft. Only the weeks the new assessment touches
- * (its day and the preparation days before it) are looked at.
+ * Scores one date for the draft: the week it falls in, and the day itself
+ * plus the preparation days before it.
  */
 export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate {
   const { settings } = data;
@@ -42,7 +42,7 @@ export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate
   const all = [...data.assessments, tentative];
 
   const touchedDays = settings.kernel.map((_, k) => addDays(date, -k));
-  const touchedWeeks = [...new Set(touchedDays.map(weekStart))];
+  const week = weekStart(date);
   const groups = data.groups.filter((g) => g.courseIds.includes(draft.courseId));
 
   let studentsOverExamLimit = 0;
@@ -55,17 +55,11 @@ export function scoreDate(data: Dataset, draft: Draft, date: IsoDate): Candidate
   for (const group of groups) {
     studentsAffected += group.size;
     const daily = dailyLoad(group, all, settings);
-    const weekly = weeklyLoad(daily);
-
-    let overloaded = false;
-    for (const week of touchedWeeks) {
-      const w = weekly.get(week) ?? 0;
-      worstWeekLoad = Math.max(worstWeekLoad, w);
-      const excess = Math.max(0, w - threshold);
-      overloadCost += group.size * excess * excess;
-      if (excess > EPS) overloaded = true;
-    }
-    if (overloaded) studentsInOverloadedWeek += group.size;
+    const w = weeklyLoad(group, all, settings).get(week) ?? 0;
+    worstWeekLoad = Math.max(worstWeekLoad, w);
+    const excess = Math.max(0, w - threshold);
+    overloadCost += group.size * excess * excess;
+    if (excess > EPS) studentsInOverloadedWeek += group.size;
 
     for (const day of touchedDays) peakDayLoad = Math.max(peakDayLoad, daily.get(day) ?? 0);
 

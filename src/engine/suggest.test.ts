@@ -27,8 +27,8 @@ describe('suggestDates', () => {
       { id: '2', courseId: 'chem', type: 'project', date: '2027-01-07' },
     ]);
     const [best] = suggestDates(data, { courseId: 'math', type: 'exam', windowStart: '2027-01-04', windowEnd: '2027-01-15' });
-    // Monday 11 Jan is out too: its preparation falls on the weekend of the full week.
-    expect(['2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15']).toContain(best.date);
+    expect(best.date >= '2027-01-11').toBe(true);
+    expect(best.studentsInOverloadedWeek).toBe(0);
   });
 
   it('flags a day that breaks the exams-per-day rule and ranks it last', () => {

@@ -30,7 +30,7 @@ describe('load', () => {
     expect(daily.get('2027-01-06')).toBeCloseTo(3);
     expect(daily.get('2027-01-05')).toBeCloseTo(1.8);
     expect(daily.get('2027-01-04')).toBeCloseTo(0.9);
-    expect(weeklyLoad(daily).get('2027-01-04')).toBeCloseTo(assessmentLoad('exam', s));
+    expect(weeklyLoad(group, a, s).get('2027-01-04')).toBeCloseTo(assessmentLoad('exam', s));
   });
 
   it('ignores courses the group does not take', () => {
@@ -38,11 +38,12 @@ describe('load', () => {
     expect(dailyLoad(group, a, s).size).toBe(0);
   });
 
-  it('lets a Monday exam put preparation into the weekend before', () => {
+  it('puts weekend preparation on the days but counts a Monday exam in its own week', () => {
     const a: Assessment[] = [{ id: 'a', courseId: 'phys', type: 'exam', date: '2027-01-11' }];
-    const weekly = weeklyLoad(dailyLoad(group, a, s));
-    expect(weekly.get('2027-01-11')).toBeCloseTo(3);
-    expect(weekly.get('2027-01-04')).toBeCloseTo(2.7);
+    expect(dailyLoad(group, a, s).get('2027-01-10')).toBeCloseTo(1.8);
+    const weekly = weeklyLoad(group, a, s);
+    expect(weekly.get('2027-01-11')).toBeCloseTo(5.7);
+    expect(weekly.has('2027-01-04')).toBe(false);
   });
 
   it('counts exams on a day and ignores other assessment types', () => {

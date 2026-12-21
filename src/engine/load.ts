@@ -39,12 +39,16 @@ export function dailyLoad(group: Group, assessments: Assessment[], settings: Set
   return load;
 }
 
-/** Sums daily load into Monday-to-Sunday weeks. */
-export function weeklyLoad(daily: DailyLoad): WeeklyLoad {
+/**
+ * Weekly load for one group. An assessment's whole load counts in the week it
+ * is due, even when some preparation falls on the weekend before. Otherwise a
+ * Monday exam would look lighter than a Friday one.
+ */
+export function weeklyLoad(group: Group, assessments: Assessment[], settings: Settings): WeeklyLoad {
   const weeks: WeeklyLoad = new Map();
-  for (const [day, value] of daily) {
-    const week = weekStart(day);
-    weeks.set(week, (weeks.get(week) ?? 0) + value);
+  for (const a of assessmentsFor(group, assessments)) {
+    const week = weekStart(a.date);
+    weeks.set(week, (weeks.get(week) ?? 0) + assessmentLoad(a.type, settings));
   }
   return weeks;
 }
@@ -64,6 +68,6 @@ export interface GroupLoad {
 export function allGroupLoads(data: Dataset): GroupLoad[] {
   return data.groups.map((group) => {
     const daily = dailyLoad(group, data.assessments, data.settings);
-    return { group, daily, weekly: weeklyLoad(daily) };
+    return { group, daily, weekly: weeklyLoad(group, data.assessments, data.settings) };
   });
 }
