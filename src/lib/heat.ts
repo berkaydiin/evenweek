@@ -1,13 +1,13 @@
-// Continuous colour ramp for load, as a share of the weekly limit.
-// Sage for an easy week, sun and apricot as it fills up, coral and crimson once it is over.
+// Continuous colour ramp for load, as a share of the weekly limit, tuned for a dark page.
+// Deep teal for a quiet week, emerald and lemon as it fills, then orange, rose and wine once it is over.
 
 const STOPS: [number, [number, number, number]][] = [
-  [0, [236, 240, 232]],
-  [0.35, [205, 228, 199]],
-  [0.65, [255, 222, 140]],
-  [0.95, [255, 166, 94]],
-  [1.15, [232, 82, 76]],
-  [2.0, [150, 26, 48]],
+  [0, [18, 74, 72]],
+  [0.35, [22, 196, 139]],
+  [0.65, [236, 226, 74]],
+  [0.95, [255, 159, 67]],
+  [1.15, [255, 77, 109]],
+  [2.0, [168, 20, 72]],
 ];
 
 function mix(a: number, b: number, t: number) {
@@ -23,7 +23,8 @@ export function heatColor(share: number): { bg: string; fg: string } {
   const [x1, c1] = STOPS[i + 1];
   const t = Math.max(0, Math.min(1, (s - x0) / (x1 - x0)));
   const rgb = [mix(c0[0], c1[0], t), mix(c0[1], c1[1], t), mix(c0[2], c1[2], t)];
-  return { bg: `rgb(${rgb.join(',')})`, fg: share > 1 + 1e-9 ? '#fffaf3' : 'var(--ink)' };
+  const fg = share > 1 + 1e-9 ? '#fff5f7' : share < 0.22 ? '#d7fff2' : '#08111f';
+  return { bg: `rgb(${rgb.join(',')})`, fg };
 }
 
 /** CSS gradient for the legend, from 0% to 200% of the limit. */

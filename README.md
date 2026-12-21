@@ -58,4 +58,4 @@ The calendar format is plain JSON: `courses` (with the weekdays they meet), `gro
 
 ## Team
 
-Berk, Egemen, Ayşe and Selcen, Üsküdar American Academy, Istanbul.
+Berk and Egemen, Üsküdar American Academy, Istanbul.

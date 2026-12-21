@@ -34,27 +34,32 @@ export default function App() {
         <div className="wrap top-inner">
           <div className="brand">
             <svg className="logo" viewBox="0 0 40 40" aria-hidden>
-              <rect width="40" height="40" rx="11" fill="#f4efe4" />
-              <rect x="8" y="22" width="4.5" height="10" rx="2" fill="#e8524c" />
-              <rect x="14.6" y="14" width="4.5" height="18" rx="2" fill="#ffa65e" />
-              <rect x="21.2" y="18" width="4.5" height="14" rx="2" fill="#ffde8c" />
-              <rect x="27.8" y="20" width="4.5" height="12" rx="2" fill="#9fcf9a" />
-              <path d="M7 11.5h26" stroke="#14232e" strokeWidth="2.2" strokeLinecap="round" />
+              <defs>
+                <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#4cc9ff" />
+                  <stop offset="1" stopColor="#16c48b" />
+                </linearGradient>
+              </defs>
+              <rect width="40" height="40" rx="12" fill="url(#lg)" />
+              <rect x="8.5" y="15" width="5" height="17" rx="2.5" fill="#08111f" />
+              <rect x="17.5" y="15" width="5" height="17" rx="2.5" fill="#08111f" />
+              <rect x="26.5" y="15" width="5" height="17" rx="2.5" fill="#08111f" />
+              <rect x="8" y="9" width="24" height="3" rx="1.5" fill="#08111f" />
             </svg>
             <span>
               <span className="brand-name">EvenWeek</span>
               <span className="brand-line">Pick test dates that don't bury anyone</span>
             </span>
           </div>
+            <nav className="tabs" aria-label="Sections">
+            {TABS.map((t) => (
+              <a key={t.id} href={`#${t.id}`} className={tab === t.id ? 'tab on' : 'tab'} aria-current={tab === t.id ? 'page' : undefined}>
+                {t.label}
+              </a>
+            ))}
+          </nav>
           <span className={isSample ? 'badge' : 'badge mine'}>{isSample ? 'Synthetic demo data' : 'Your calendar'}</span>
         </div>
-        <nav className="wrap tabs" aria-label="Sections">
-          {TABS.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className={tab === t.id ? 'tab on' : 'tab'} aria-current={tab === t.id ? 'page' : undefined}>
-              {t.label}
-            </a>
-          ))}
-        </nav>
       </header>
 
       <main className="wrap content">
@@ -65,7 +70,7 @@ export default function App() {
       </main>
 
       <footer className="wrap foot muted small">
-        Built for Cosmo Hacks 2026 by Berk, Egemen, Ayşe and Selcen. <a href="https://github.com/berkaydiin/evenweek">Source code on GitHub</a>.
+        Built for Cosmo Hacks 2026 by Berk and Egemen. <a href="https://github.com/berkaydiin/evenweek">Source code on GitHub</a>.
       </footer>
     </div>
   );
