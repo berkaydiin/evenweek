@@ -70,7 +70,7 @@ export default function App() {
       </main>
 
       <footer className="wrap foot muted small">
-        Built for Cosmo Hacks 2026 by Berk Aydın. <a href="https://github.com/berkaydiin/evenweek">Source code on GitHub</a>.
+        Built for Cosmo Hacks 2026 by Berk and Egemen. <a href="https://github.com/berkaydiin/evenweek">Source code on GitHub</a>.
       </footer>
     </div>
   );
