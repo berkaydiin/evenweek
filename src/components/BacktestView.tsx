@@ -73,7 +73,7 @@ export default function BacktestView({ data }: { data: Dataset }) {
         <div className="panel-head">
           <h2>What if every teacher had used EvenWeek?</h2>
           <p className="muted">
-            We replay the calendar in date order. Each teacher sees only what was already scheduled. EvenWeek steps in only when the real date breaks the
+            The calendar is replayed in date order. Each teacher sees only what was already scheduled. EvenWeek steps in only when the real date breaks the
             {` ${data.settings.maxExamsPerDay}`}-exams-a-day rule or pushes someone's week over the limit, and it never moves an assessment more than five school days.
           </p>
         </div>
@@ -126,7 +126,7 @@ export default function BacktestView({ data }: { data: Dataset }) {
           </table>
         )}
         <p className="muted small">
-          Limits of this test: the five-day window is our assumption, the model does not know a teacher's unit plan, and choosing dates one by one does not
+          Limits of this test: the five-day window is an assumption, the model does not know a teacher's unit plan, and choosing dates one by one does not
           promise the best possible calendar.
         </p>
       </div>

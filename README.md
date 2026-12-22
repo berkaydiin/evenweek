@@ -21,7 +21,7 @@ Built for [Cosmo Hacks 2026](https://cosmohacks.devpost.com/), Middle/High Schoo
 2. **Per student, not per class.** Students who take exactly the same courses form an anonymous group, counted but never named. In an IB or AP school two students from the same homeroom can have very different weeks because of their electives, so load is computed for each group.
 3. **Choosing a date.** Candidate days are ranked by, in order:
    1. students who would sit more than 2 exams that day (the school rule),
-   2. the highest weekly load any student would carry. We protect the worst-off student, not the average,
+   2. the highest weekly load any student would carry. It protects the worst-off student, not the average,
    3. the total overload, squared, so one student far over the limit counts more than several just over it,
    4. the busiest single day, which keeps exams off back-to-back days.
 
@@ -58,4 +58,4 @@ The calendar format is plain JSON: `courses` (with the weekdays they meet), `gro
 
 ## Team
 
-Berk and Egemen, Üsküdar American Academy, Istanbul.
+Berk Aydın, Üsküdar American Academy, Istanbul.
